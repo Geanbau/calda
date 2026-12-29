@@ -1,6 +1,6 @@
 // Guarda o app inteiro no aparelho para abrir sem internet.
 // Usa IndexedDB, e não o Cache Storage, porque outro app do mesmo endereço (manutencao) apaga os caches que não são dele.
-const V="9994289591",ARQ=["index.html", "produtos.json", "manifest.webmanifest", "js/jspdf.js", "fonts/titulo.woff2", "fonts/corpo.woff2", "icone-192.png", "icone-512.png", "icone-180.png", "icone-mascara.png"];
+const V="30d598b8de",ARQ=["index.html", "produtos.json", "manifest.webmanifest", "js/jspdf.js", "fonts/titulo.woff2", "fonts/corpo.woff2", "icone-192.png", "icone-512.png", "icone-180.png", "icone-mascara.png"];
 const abre=()=>new Promise((ok,no)=>{const q=indexedDB.open('calda-campo',1);q.onupgradeneeded=()=>q.result.createObjectStore('arq');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const faz=async(modo,f)=>{const b=await abre();try{return await new Promise((ok,no)=>{const t=b.transaction('arq',modo),r=f(t.objectStore('arq'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{b.close()}};
 self.addEventListener('install',e=>e.waitUntil((async()=>{

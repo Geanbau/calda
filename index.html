@@ -479,6 +479,8 @@ function lista(){
  $('ult').innerHTML=ok?`<h2>Última calda</h2><a class="li" href="#calda"><span><b>${esc(S.prods.filter(p=>FO[p.form]).map(p=>p.nome||FO[p.form].n).slice(0,3).join(', '))}${n>3?` e mais ${n-3}`:''}</b><span class="s">${EQ[S.eq].n}, ${esc(ev().vaz)} L/ha</span></span>${ic('seta')}</a>`:''}
 let tt;function toast(m,un){clearTimeout(tt);const t=$('toast');t.textContent=m;if(un){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{un();t.hidden=true};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,5000)}
 function tela(){
+ let lk='';if(location.hash.startsWith('#testes=')){try{lk=new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).slice(0,4000)}catch(e){}history.replaceState(null,'','#parametros')}
+ if(lk&&leT(lk).length)setTimeout(()=>{folhaT(1);$('ft').textContent='Lista pronta';document.querySelector('label[for=dr-cola]').textContent='Confira e toque em Guardar';$('dr-cola').value=lk;$('dr-cola').blur()},50);
  const h=location.hash.slice(1),n=TOOLS.some(t=>t.id==h)?h:'inicio',era=view;view=n;S.passo=-1;$('guia').hidden=true;fecha();
  $('inicio').hidden=n!='inicio';$('calc').hidden=n=='inicio'||n=='delta'||n=='parametros';$('clima').hidden=n!='delta';$('param').hidden=n!='parametros';
  if(n=='inicio'){lista();scrollTo(0,0)}else if(n=='delta'){if(Date.now()-(S.clt||0)>36e5)S.cl={};abreClima();scrollTo(0,0)}else if(n=='parametros'){param();scrollTo(0,0)}else etapa(era?(n=='garrafa'&&era=='calda'||abrir?3:1):1);abrir=0;
@@ -548,7 +550,7 @@ if(!window.claude&&'serviceWorker'in navigator&&document.querySelector('link[rel
  setTimeout(()=>carregaPDF().catch(()=>{}),2500);
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(a&&!navigator.onLine&&cel){e.preventDefault();location.href=a.href.replace('https://wa.me/','whatsapp://send')}});
  const ult=NOVIDADES.at(-1).v;let vi=0;try{vi=+localStorage.getItem('caldaCampo.versao')||0;localStorage.setItem('caldaCampo.versao',ult)}catch(e){}
- if(vi&&vi<ult)setTimeout(()=>{$('fr').style.visibility='hidden';folha('O que mudou',`<ul style="padding-left:20px">${NOVIDADES.filter(n=>n.v>vi).flatMap(n=>n.itens).map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('')}</ul>`);$('fx').textContent='Fechar'},600)}
+ if(vi&&vi<ult)setTimeout(()=>{if(!$('folha').hidden)return;$('fr').style.visibility='hidden';folha('O que mudou',`<ul style="padding-left:20px">${NOVIDADES.filter(n=>n.v>vi).flatMap(n=>n.itens).map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('')}</ul>`);$('fx').textContent='Fechar'},600)}
 const start=d=>{if(d?.S)S={...S,...d.S};tela();
  fetch('produtos.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{carrega(j);S.prods.forEach(p=>{if(p.nome)aplica(p)})}).catch(()=>{erro=true}).finally(()=>{if(view=='parametros')testes();if(modoF=='prod'&&!$('dose'))achados();else if(!$('calc').hidden&&!E)prods()})};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
