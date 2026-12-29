@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calda no campo</title>
+<meta name="description" content="Calculadora de calda, teste da garrafa e Delta T para usar no campo, sem internet.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#eceeea">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Calda">
+<style>
+@font-face{font-family:Titulo;src:url(fonts/titulo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Corpo;src:url(fonts/corpo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--c1:#c2560c;--c2:#8a350a;--c3:#5c2006;--g:#b04a08;--bg:#eceeea;--ink:#1b211d;--soft:#5d655f;--line:#dfe2dd;--bad:#b3261e;--k:#1b211d;--t:Titulo,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.45 Corpo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--t);line-height:1.15}h1{font-size:22px;font-weight:700}h2{font-size:19px;font-weight:600}
+.in{max-width:560px;margin:auto;padding-inline:14px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+input{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:17px}
+input:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #b04a0826}:focus-visible{outline:2.5px solid var(--g);outline-offset:2px}
+.card,.fogo{border-radius:24px;padding:20px 18px;margin-top:14px}.card{background:#fff;box-shadow:0 1px 2px #0000000a,0 8px 22px #1b211d0d}.card h2{margin-bottom:14px}
+.fogo{color:#fff;background:linear-gradient(120deg,var(--c1),var(--c2) 55%,var(--c3));box-shadow:0 10px 26px #5c200640;--soft:#ffeadb;--line:#ffffff38}.fogo :focus-visible{outline-color:#fff}
+.go,.alt,.wa{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 22px;border-radius:99px;font-weight:600;font-size:16px;text-align:center;text-decoration:none}
+.go{background:var(--g);color:#fff}.go:disabled{opacity:.4}.alt{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.fogo .go,.wa{background:#fff;color:#8a350a}.fogo .alt{background:#ffffff1f;border-color:#ffffff55;color:#fff}
+.lk{min-height:44px;font-weight:600;color:var(--g)}.s{font-size:14px;color:var(--soft)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#inicio .fogo{padding:30px 22px 26px}#inicio h1{font-size:38px;line-height:1.02;letter-spacing:-.02em}#inicio .fogo p{margin-top:8px;color:var(--soft)}
+.tools{display:grid;gap:12px;margin-top:14px}.tools a,.li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;border-left:5px solid #ee8434;padding:16px 16px 16px 18px;color:inherit;text-decoration:none;box-shadow:0 1px 2px #0000000a,0 8px 22px #1b211d0d}
+.tools a>span,.li>span{flex:1;overflow-wrap:anywhere}.tools b{display:block;font:600 21px/1.2 var(--t)}.tools svg,.li svg{color:var(--g)}
+.li{padding-block:12px;margin-top:10px}.li b{display:block;font:600 17px/1.25 var(--t)}#inicio h2{margin:26px 4px 0}
+</style>
+<main id="inicio" class="in" style="padding-bottom:32px">
+  <div class="fogo"><h1>Calda no campo</h1><p>Quanto pôr, em que ordem e com quais cuidados.</p></div>
+  <nav class="tools" id="tools" aria-label="Ferramentas"></nav>
+  <section class="card" id="inst" hidden></section><div id="ult"></div><h2>Receitas salvas</h2><div id="rec"></div>
+</main>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg)}.bar .in{display:flex;align-items:center;height:56px}.ic{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px}
+#calc .card:first-child{margin-top:0}
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:#eceeea}
+.seg label{position:relative;flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:0 8px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer}
+.seg input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.seg label:has(:checked){background:var(--g);color:#fff}.seg label:has(:focus-visible){outline:2.5px solid var(--g);outline-offset:2px}
+.fogo .seg{background:#00000030}.fogo .seg label:has(:checked){background:#fff;color:#8a350a}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.nums.g{grid-template-columns:1fr 1.5fr}
+.nums span.l{display:block;font-size:14px;color:var(--soft);margin-bottom:5px;white-space:nowrap}.nums input[data-num]{height:54px;padding:0 12px;font:600 23px/1 var(--t)}
+.pd{display:flex;align-items:center;border:1.5px solid var(--line);border-left:5px solid #ee8434;border-radius:16px;margin-bottom:12px;padding-right:14px;gap:14px}
+.pd button:first-child{flex:1;padding:11px 0 11px 14px;min-height:64px}.pd b{display:block;font:600 17px/1.25 var(--t);overflow-wrap:anywhere}
+</style>
+<main id="calc" hidden>
+  <div class="bar"><div class="in"><button class="ic" id="volta" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="tit"></h1></div></div>
+  <div class="in" style="padding-bottom:32px">
+    <section class="card"><h2>1. A aplicação</h2>
+      <div class="seg" id="eqs" role="radiogroup" aria-label="Equipamento"></div>
+      <div class="nums" id="nums">
+        <label id="fcap"><span class="l">Tanque (L)</span><input id="cap" data-num inputmode="decimal"></label>
+        <label><span class="l">Vazão (L/ha)</span><input id="vaz" data-num inputmode="decimal"></label>
+        <label id="farea"><span class="l">Área (ha)</span><input id="area" data-num inputmode="decimal" placeholder="Opcional"></label>
+        <div id="fgar"><span class="l">Calda na garrafa</span><div class="seg" id="gars"></div></div>
+      </div>
+      <button class="lk" id="cal">Não sei a vazão da minha costal</button>
+    </section>
+    <section class="card"><h2>2. Os produtos</h2><div id="prods"></div><button class="go" id="add">+ Adicionar produto</button> <button class="alt" id="outra">Começar outra calda</button></section>
+<style>
+#nums input::placeholder{font-size:15px;font-weight:400}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.res div,.nota{background:#0000002b;border:1px solid #ffffff2b;border-radius:16px;padding:11px 14px}.res span{font-size:14px;color:var(--soft)}
+.big{font:700 34px/1.1 var(--t);letter-spacing:-.01em}.big small{font-size:.5em;font-weight:500}
+.st{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.st i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#8a350a;font:700 17px/1 var(--t)}.st i.x{background:#ffffff2e;color:#fff}
+.st>span{flex:1}.st b{display:block;font:600 18px/1.25 var(--t);overflow-wrap:anywhere}.st strong{font:600 21px/1.1 var(--t);white-space:nowrap}
+.nota{border-left:4px solid #ffcf4d;margin-top:10px;font-size:15px}.nota b{font-weight:600}
+.fogo summary{color:#fff}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line)}.row .q{font:600 18px/1 var(--t);white-space:nowrap}
+.warn,.bem{border-radius:16px;border-left:4px solid #ee8434;background:#fdf1e7;padding:12px 14px;margin-top:12px;font-size:15px}.bem{background:#eaf5e4;border-color:#4d9a3a}
+.ck{display:flex;align-items:center;gap:13px;min-height:50px;border-top:1px solid var(--line);cursor:pointer}.ck input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--g)}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.src{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}.src li{margin-bottom:8px}.src a{color:inherit}
+</style>
+    <p id="falta" class="card" role="status"></p>
+    <section class="fogo" id="e3"><h2 id="t3"></h2><div id="topo"></div><div id="res"></div>
+      <div class="acts" id="acoes"><button class="go" id="prep">Preparar passo a passo</button><a class="wa" id="zap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91c0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23c-1.48 0-2.93-.39-4.19-1.15l-.3-.17l-3.12.82l.83-3.04l-.2-.32a8.2 8.2 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31c-.22.25-.87.86-.87 2.07c0 1.22.89 2.39 1 2.56c.14.17 1.76 2.67 4.25 3.73c.59.27 1.05.42 1.41.53c.59.19 1.13.16 1.56.1c.48-.07 1.46-.6 1.67-1.18s.21-1.07.15-1.18c-.07-.1-.23-.16-.48-.27c-.25-.14-1.47-.74-1.69-.82c-.23-.08-.37-.12-.56.12c-.16.25-.64.81-.78.97c-.15.17-.29.19-.53.07c-.26-.13-1.06-.39-2-1.23c-.74-.66-1.23-1.47-1.38-1.72c-.12-.24-.01-.39.11-.5c.11-.11.27-.29.37-.44c.13-.14.17-.25.25-.41c.08-.17.04-.31-.02-.43c-.06-.11-.56-1.35-.77-1.84c-.2-.48-.4-.42-.56-.43c-.14 0-.3-.01-.47-.01"/></svg>Enviar no WhatsApp</a><button class="alt" id="pdf">Baixar PDF</button><button class="alt" id="sav">Salvar receita</button></div>
+    </section>
+    <section class="card" id="toda" hidden></section>
+    <a class="card li" id="irg" href="#garrafa"><span><b>Testar na garrafa antes</b><span class="s">A mesma calda em 2 litros</span></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+    <section class="card" id="pos" hidden>
+      <h2>4. Descanso de 2 horas</h2><p id="rel" style="margin:-6px 0 14px"></p><button class="go" id="tim"></button>
+      <h2 style="margin-top:28px">5. O que apareceu na garrafa?</h2><div id="sig"></div><div id="ver"></div>
+      <h2 style="margin:28px 0 6px">pH da calda</h2><label class="s" for="ph" style="display:block;margin-bottom:8px">Se tiver medidor, meça a calda da garrafa já pronta.</label><input id="ph" data-num inputmode="decimal" placeholder="Exemplo: 5,5"><div id="phr"></div>
+    </section>
+    <div style="padding:8px 6px"><details><summary>De onde vêm essas informações</summary><ul class="src">
+      <li><a href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1132371/1/DOCUMENTOS-437-1.pdf" target="_blank" rel="noopener">Embrapa Soja, Documentos 437</a>: água inicial de 2/3, sequência geral e descanso de 2 horas.</li>
+      <li>A Embrapa não define o lugar de OD, CS, SE, EW, ME, SP e outros menos comuns. Para esses, o app usa a <a href="https://ri.ufs.br/bitstream/riufs/15987/2/Pablo_Silva_Santos.pdf" target="_blank" rel="noopener">tabela de Decaro Junior (2019), citada pela UFS</a>, e a <a href="https://www.kuhnbrasil.com.br/mistura-em-tanque-boas-praticas-para-os-melhores-resultados" target="_blank" rel="noopener">Kuhn</a>, ou o tipo mais parecido, e avisa.</li>
+      <li>Tipo de cada produto: Agrofit, do Ministério da Agricultura (<a href="https://dados.agricultura.gov.br/dataset/sistema-de-agrotoxicos-fitossanitarios-agrofit" target="_blank" rel="noopener">dados abertos</a>, licença CC BY), versão de 28/12/2026, em cópia organizada por <a href="https://github.com/RenanRB/agrofit-catalog" target="_blank" rel="noopener">RenanRB/agrofit-catalog</a>.</li>
+      <li>Cuidados por combinação, pH, olhada de 15 minutos e dica de dissolver os sólidos antes: Guia prático em mistura de calda, versão 3.1, Profª Jackeline (UTM Aplicação e IMSagro). São riscos possíveis, não certeza de problema.</li>
+      <li>Se a bula mandar outra ordem, siga a bula. O app não diz se a mistura é permitida nem se a dose está certa: isso é da bula e da receita agronômica.</li></ul></details></div>
+  </div>
+</main>
+
+<style>
+.regua{position:relative;margin:16px 0 4px}.regua .f{display:flex;height:14px;border-radius:9px;overflow:hidden}.regua .f i{display:block}.regua u{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:4px;background:#fff;box-shadow:0 0 0 2.5px #5c2006}
+.regua p{position:relative;height:20px;font-size:14px;color:var(--soft)}.regua p span{position:absolute;transform:translateX(-50%);top:4px}
+.nota.ok{border-color:#86e29b}.nota.no{border-color:#ff9c86}.nota .r{display:block;font:600 16px/1.3 var(--t)}
+</style>
+<main id="clima" hidden>
+  <div class="bar"><div class="in"><a class="ic" href="#inicio" aria-label="Voltar" style="color:inherit"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Delta T</h1></div></div>
+  <div class="in" style="padding-bottom:32px">
+    <section class="card"><h2>1. Como está o tempo agora</h2>
+      <div class="nums" style="margin-top:0">
+        <label><span class="l">Temp. (°C)</span><input id="ct" data-num inputmode="decimal"></label>
+        <label><span class="l">Umidade (%)</span><input id="cu" data-num inputmode="decimal"></label>
+        <label><span class="l">Vento (km/h)</span><input id="cv" data-num inputmode="decimal"></label>
+      </div>
+      <div style="margin-top:14px"><label class="ck"><input type="checkbox" id="cc">Tem chuva chegando</label><label class="ck"><input type="checkbox" id="ci">Fumaça, poeira ou neblina parada no ar</label></div>
+      <p class="s" style="margin-top:8px">Meça no talhão, perto da altura de onde sai a gota.</p>
+    </section>
+    <p class="card" id="cfalta" role="status"></p>
+    <section class="fogo" id="cres" hidden><h2>2. Resultado</h2><div id="cout"></div><div class="acts" id="cacts"><a class="wa" id="czap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91c0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23c-1.48 0-2.93-.39-4.19-1.15l-.3-.17l-3.12.82l.83-3.04l-.2-.32a8.2 8.2 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31c-.22.25-.87.86-.87 2.07c0 1.22.89 2.39 1 2.56c.14.17 1.76 2.67 4.25 3.73c.59.27 1.05.42 1.41.53c.59.19 1.13.16 1.56.1c.48-.07 1.46-.6 1.67-1.18s.21-1.07.15-1.18c-.07-.1-.23-.16-.48-.27c-.25-.14-1.47-.74-1.69-.82c-.23-.08-.37-.12-.56.12c-.16.25-.64.81-.78.97c-.15.17-.29.19-.53.07c-.26-.13-1.06-.39-2-1.23c-.74-.66-1.23-1.47-1.38-1.72c-.12-.24-.01-.39.11-.5c.11-.11.27-.29.37-.44c.13-.14.17-.25.25-.41c.08-.17.04-.31-.02-.43c-.06-.11-.56-1.35-.77-1.84c-.2-.48-.4-.42-.56-.43c-.14 0-.3-.01-.47-.01"/></svg>Enviar no WhatsApp</a><button class="alt" id="cpdf">Baixar PDF</button></div></section>
+    <div style="padding:8px 6px"><details><summary>De onde vêm esses limites</summary><ul class="src">
+      <li>Delta T é a temperatura do ar menos a temperatura de bulbo úmido. Mostra o quanto o ar está secando a gota.</li>
+      <li><a href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1175882/1/Doc-474.pdf" target="_blank" rel="noopener">Embrapa Soja, Documentos 474 (2025), drones agrícolas</a>: Delta T entre 2 e 8, evitar acima de 10, evitar umidade acima de 95%, vento abaixo de 3 ou acima de 10 km/h, inversão térmica e chuva.</li>
+      <li><a href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/426350/1/Dc102.pdf" target="_blank" rel="noopener">Embrapa, Documentos 102 (2006)</a>: umidade mínima em torno de 50 a 55%, temperatura ideal abaixo de 32 °C e evitar herbicida com vento acima de 6,5 km/h.</li>
+      <li>O aviso a partir de 30 °C segue o limite mais usado no Brasil, citado pela <a href="https://www.ufsm.br/pet/agronomia/2021/06/29/cuidados-na-pulverizacao-agricola" target="_blank" rel="noopener">UFSM</a>.</li>
+      <li>A bula vale mais. Se ela pedir outro limite, siga a bula. No drone, respeite também o vento máximo de voo.</li></ul></details></div>
+  </div>
+</main>
+
+<style>
+#veu{position:fixed;inset:0;z-index:10;background:#1b211d99}
+#folha{position:fixed;inset:auto 0 0;z-index:11;max-width:560px;margin:auto;max-height:94dvh;background:#fff;border-radius:26px 26px 0 0;display:flex;flex-direction:column;animation:sobe .22s ease-out}
+#folha.alta{height:94dvh}@keyframes sobe{from{transform:translateY(30%)}}
+#folha header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 4px}#folha header b{font:600 19px/1 var(--t)}
+#corpo{padding:6px 18px 20px;overflow:auto;flex:1}
+.gr{padding:18px 0 6px;font-size:14px;font-weight:600;color:var(--soft)}
+.tag{flex:none;display:inline-grid;place-items:center;min-width:46px;height:30px;padding:0 9px;border-radius:99px;background:#fbe3d1;color:#7a2f06;font:600 14px/1 var(--t)}
+.op{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 0;border-top:1px solid var(--line)}.op>span:first-child{flex:1}.op b{display:block;font:600 17px/1.25 var(--t)}.op.on{background:#fdf1e7}
+.id{display:flex;align-items:center;gap:12px;background:#fdf1e7;border-radius:16px;padding:12px 14px;margin-top:12px}.id>span:nth-child(2){flex:1}.id b{display:block;font:600 16px/1.25 var(--t)}.id .tag{background:var(--g);color:#fff}
+.lb{display:block;font-weight:600;margin:18px 0 6px}
+#dose{height:64px;font:700 32px/1 var(--t)}#prev b{font:700 24px/1 var(--t);color:var(--g)}#ok,#usacal,#grec{width:100%}
+#guia{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;display:flex;flex-direction:column;padding:8px max(20px,calc(50vw - 260px)) 20px;overflow:auto}
+#guia header{display:flex;justify-content:space-between;align-items:center;font-weight:600}#guia .lk{color:#fff}.pr{display:flex;gap:5px;margin-top:4px}.pr i{flex:1;height:6px;border-radius:9px;background:#ffffff3d}.pr .ok{background:#fff}
+#guia .meio{margin:auto 0;padding:24px 0}#guia h3{font-size:32px;font-weight:600;overflow-wrap:anywhere}#guia .big{font-size:clamp(76px,25vw,124px);margin:12px 0 18px;letter-spacing:-.03em}#guia .big.l{font-size:clamp(56px,18vw,90px)}
+.par{display:grid;grid-template-columns:1fr 2fr;gap:10px}.par>:only-child{grid-column:1/-1}.par>*{min-height:60px;padding:0 10px;font-size:18px}
+#toast{position:fixed;inset:auto 16px 20px;max-width:440px;margin:auto;background:#1b211d;color:#fff;border-radius:18px;padding:6px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;z-index:30}#toast button{font-weight:600;color:#ffb67d;min-height:44px}
+</style>
+<div id="veu" hidden></div>
+<section id="folha" role="dialog" aria-modal="true" hidden><header><button class="lk" id="fx">Cancelar</button><b id="ft"></b><button class="lk" id="fr" style="color:var(--bad)">Tirar</button></header><div id="corpo"></div></section>
+<section id="guia" class="fogo" role="dialog" aria-modal="true" aria-label="Preparo passo a passo" hidden></section>
+<div id="toast" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{const n=parseFloat(String(s??'').replace(',','.'));return isFinite(n)?n:0};
+const f=(n,d=2)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const N=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const TOOLS=[ // novas ferramentas entram aqui
+ {id:'calda',t:'Cálculo de calda',c:'Calda',d:'Quantidades e ordem',art:'tank'},
+ {id:'garrafa',t:'Teste da garrafa',c:'Garrafa',d:'A mesma calda em 2 litros',art:'pet'},
+ {id:'delta',t:'Delta T',c:'Delta T',d:'Se o tempo está bom para aplicar'}];
+const EQ={drone:{n:'Drone',cap:'300',vaz:'15',min:5,max:60},pulv:{n:'Pulverizador',cap:'2000',vaz:'100',min:30,max:400},costal:{n:'Bomba costal',cap:'20',vaz:'150',min:50,max:800}};
+// o = posição; c = cor da camada; x = posição que a Embrapa não define
+const FO={
+ cond:{o:1,k:'1º',c:'#a5dcf5',n:'Condicionador, redutor de pH, antiespumante ou redutor de deriva'},
+ WP:{o:2,c:'#f1c35a',n:'Pó molhável',s:1},WG:{o:3,c:'#e9a93b',n:'Grânulo dispersível',s:1},SG:{o:3,c:'#e9a93b',n:'Grânulo solúvel',s:1},SP:{o:3,c:'#f1c35a',n:'Pó solúvel',s:1,x:1},EG:{o:3,c:'#e9a93b',n:'Grânulo emulsionável',s:1,x:1},
+ SC:{o:4,c:'#e8dcc0',n:'Suspensão concentrada'},OD:{o:5,c:'#d8b48a',n:'Suspensão em óleo',x:1},CS:{o:6,c:'#cbb8ec',n:'Microencapsulado',x:1},ZC:{o:6,c:'#cbb8ec',n:'Mistura de SC com CS',x:1},SE:{o:7,c:'#f3b9c4',n:'Suspo-emulsão',x:1},
+ SL:{o:8,c:'#9fe0a4',n:'Concentrado solúvel'},EW:{o:9,c:'#f7a98b',n:'Emulsão em água',x:1},EO:{o:9,c:'#f7a98b',n:'Emulsão em óleo',x:1},EC:{o:10,c:'#ff8f56',n:'Concentrado emulsionável'},DC:{o:10,c:'#ff8f56',n:'Concentrado dispersível',x:1},ME:{o:11,c:'#ffa3a3',n:'Microemulsão',x:1},
+ adj:{o:12,k:'Óleo',c:'#ffdf5e',n:'Óleo, espalhante ou adjuvante'},foliar:{o:13,k:'Foliar',c:'#77cf6b',n:'Adubo foliar'}};
+const FORA={NS:'É registrado para tratamento de sementes. Ficou fora da calda.',ND:'Pelo registro, não é produto de diluir em água para pulverizar. Ficou fora da calda.'};
+const sig=k=>FO[k]?.k||k;
+const SIG=['Flocos ou calda talhada','Grumos, pasta ou gel','Produto parado no fundo','Separou em camadas ou ficou óleo por cima','Muita espuma que não some'];
+const K='caldaCampo.v1',H2=72e5;
+const novo=()=>({id:Math.random().toString(36).slice(2),nome:'',form:'',dose:'',un:'L/ha'});
+let S={eq:'drone',eqv:{},area:'',prods:[novo()],gar:2,modo:'cheio',passo:-1,timer:0,sin:[],et:1},LIB={},REC=[],view='',DB=null,erro=false;
+try{const d=JSON.parse(localStorage.getItem(K));if(d){S={...S,...d.S};LIB=d.LIB||{};REC=d.REC||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({S,LIB,REC}))}catch(e){}try{window.claude?.hot?.snapshot(()=>({S}))}catch(e){}};
+const ev=()=>S.eqv[S.eq]??={cap:EQ[S.eq].cap,vaz:EQ[S.eq].vaz};
+
+/* Reconhecer o produto pelo nome */
+const it=r=>({n:r[0],f:r[1],a:r[2],r:r[3],b:r[4],k:N(r[0])});
+function carrega(d){DB={p:d.p.map(it)};DB.ix=new Map();DB.p.forEach(x=>DB.ix.set(x.k,[...(DB.ix.get(x.k)||[]),x]));
+ DB.ex=new Map(Object.entries(d.extra).flatMap(([t,l])=>l.map(n=>[N(n),{n,f:t}])));
+ DB.es=d.estoque.map(n=>({n,k:N(n)})).concat([...DB.ex.values()].map(x=>({n:x.n,k:N(x.n)})))}
+const porTipo=l=>[...new Map(l.filter(x=>x.f!='?').map(x=>[x.f,x])).values()];
+function acha(nome){
+ const k=N(nome),L=LIB[k];if(!k)return{};if(L?.m)return{f:L.form,de:'você'};
+ if(DB){const e=DB.ix.get(k)||[],g=DB.p.filter(x=>x.k.startsWith(k+' ')),t=porTipo(e);
+  if(t.length==1)return{f:t[0].f,x:t[0],ou:porTipo(g).filter(y=>y.f!=t[0].f).slice(0,5)};
+  if(t.length>1)return{op:t};
+  const h=porTipo(g);if(h.length==1&&k.length>3)return{f:h[0].f,x:g.length==1?h[0]:{...h[0],n:nome,r:'',g:g.length}};
+  if(h.length>1&&k.length>3)return{op:h.slice(0,7)};
+  const q=DB.ex.get(k);if(q)return q.f=='qual'?{q:1}:{f:q.f,de:'estoque'}}
+ const m=nome.toUpperCase().match(/\b(WP|WG|SG|SP|SC|OD|CS|ZC|SE|SL|EW|EC|ME)\b/);if(m)return{f:m[1],de:'nome'};
+ return L?.form?{f:L.form,de:'você'}:{};
+}
+function busca(t){
+ const k=N(t);if(!DB)return[];
+ const us=Object.values(LIB).filter(x=>x.u).sort((a,b)=>b.u-a.u).map(x=>({n:x.n,k:N(x.n),u:1})),uk=new Set(us.map(x=>x.k));
+ const e=[...us,...DB.es.filter(x=>!uk.has(x.k))].filter(x=>!k||(' '+x.k).includes(' '+k)).slice(0,k?4:200).map(x=>({n:x.n,...(DB.ix.get(x.k)?.[0]||{}),n:x.n,e:x.u?2:1}));
+ if(k.length<2)return e;
+ const v=new Set(e.map(x=>N(x.n))),o=[];
+ for(const T of[x=>x.k.startsWith(k),x=>(' '+x.k).includes(' '+k),x=>N(x.a).includes(k)])for(const x of DB.p){if(o.length>11)break;if(!v.has(x.k)&&T(x)){v.add(x.k);o.push(x)}}
+ return[...e,...o];
+}
+const uns=p=>{const F=FO[p.form];return!F||p.form=='foliar'?['L/ha','mL/ha','kg/ha','g/ha']:F.s?['g/ha','kg/ha','g/100 L']:['L/ha','mL/ha','% v/v','mL/100 L']};
+const aplica=p=>{if(p.man)return;const a=acha(p.nome);p.form=a.f&&a.f!='?'?a.f:'';if(p.form&&!uns(p).includes(p.un))p.un=uns(p)[0]};
+/* Contas */
+const qt=(q,l)=>{const u=l?['mL','L']:['g','kg'];return q>=1000?f(q/1000,q<1e4?3:2)+' '+u[1]:f(q,q<1?2:q<100?1:0)+' '+u[0]};
+const ag=L=>L<3?f(L*1000,0)+' mL':f(L,L<100?1:0)+' L';
+const porL=(p,vz)=>{const d=num(p.dose);switch(p.un){case'L/ha':case'kg/ha':return d*1000/vz;case'mL/ha':case'g/ha':return d/vz;case'% v/v':return d*10;default:return d/100}};
+const liq=p=>!/g/.test(p.un);
+function calc(V,vz){
+ const it=S.prods.filter(p=>num(p.dose)>0&&FO[p.form]).map(p=>({...p,l:liq(p),q:porL(p,vz)*V,F:FO[p.form]})).sort((a,b)=>a.F.o-b.F.o);
+ const vl=it.reduce((s,p)=>s+(p.l?p.q:0),0)/1000,vs=it.reduce((s,p)=>s+(p.l?0:p.q),0)/1000;
+ return{V,it,vl,vs,ini:Math.min(V*2/3,V-vl-vs),agua:V-vl,cheio:vl+vs>=V,p0:view=='garrafa'?1:2};
+}
+function tanques(){const e=ev(),c=num(e.cap),T=num(S.area)*num(e.vaz);if(!T||!c)return null;let n=Math.floor(T/c+1e-6),r=T-n*c;if(r<c*.001)r=0;return{T,n,r}}
+function falta(){const e=ev(),m=[];if(view=='calda'&&!num(e.cap))m.push(['o tamanho do tanque',1]);if(!num(e.vaz))m.push(['a vazão',1]);
+ const u=S.prods.filter(p=>(p.nome||p.form||num(p.dose))&&!FORA[p.form]);if(!u.length)m.push(['pelo menos um produto com a dose',2]);
+ u.forEach(p=>{const n=p.nome||'produto '+(S.prods.indexOf(p)+1);if(!p.form)m.push(['o tipo de '+n,2]);if(!num(p.dose))m.push(['a dose de '+n,2])});return m}
+function passos(c,gf){
+ const s=[{b:'Água primeiro',n:gf?'Use a mesma água que vai no tanque.':'Com o tanque limpo.',v:ag(c.ini),c:'#7fc0ea'}];
+ if(!gf)s.push({b:S.eq=='costal'?'Comece a mexer':'Ligue a agitação',n:'Não pare até terminar de aplicar.',v:'',c:'#d5ded8'});
+ c.it.forEach(p=>s.push({b:p.nome||p.F.n,t:(FO[p.form].k?'':p.form+', ')+(p.F.k?p.F.n:p.F.n.toLowerCase()),n:[p.F.s&&(num(ev().vaz)<100?(gf?'Pouca água: dissolva antes num copo, com parte da água da garrafa':'Pouca água: dissolva antes num balde, com parte da água do tanque'):'Faça a pré-mistura se a bula indicar'),p.form=='SC'&&'Agite a embalagem antes e coloque devagar',p.F.x&&'A Embrapa não define a posição desse tipo: confira na bula'].filter(Boolean).join('. '),v:qt(p.q,p.l),c:p.F.c}));
+ s.push({b:'Complete com água',n:'Pare na marca de '+ag(c.V)+'.',v:(c.vs?'± ':'')+ag(Math.max(0,c.V-c.vl-c.ini)),c:'#7fc0ea'});return s;
+}
+function avisos(c,gf){
+ const v=num(ev().vaz),E=EQ[S.eq],w=[];
+ if(v<E.min||v>E.max)w.push(`Vazão de ${f(v)} L/ha é fora do comum para ${E.n.toLowerCase()}. Confira o número.`);
+ S.prods.forEach(p=>{const d=num(p.dose),n=esc(p.nome||'um produto');if(!d&&!FORA[p.form])return;
+  if(FORA[p.form])return w.push(`<b>${n}:</b> ${FORA[p.form]}`);
+  if(p.un=='% v/v'?d>5:/100/.test(p.un)?d>5000:d*(/^(L|kg)/.test(p.un)?1000:1)>1e4)w.push(`Dose de ${n} está muito alta (${f(d,3)} ${p.un}). Confira a unidade.`);
+  if(FO[p.form]?.s&&liq(p))w.push(`${n} é pó ou grânulo, mas a dose está em líquido. Confira a unidade.`);
+  if(acha(p.nome).x?.b)w.push(`${n} é produto biológico. Confira na bula com o que ele pode ser misturado.`)});
+ if(c.ini<c.V*2/3-1e-9)w.push('Tem muito produto para pouca água: não cabem os 2/3 de água inicial. Avalie aumentar a vazão.');
+ if(view=='calda'&&c.it.length>2&&v<100)w.push('Três ou mais produtos em pouca água aumentam o risco de talhar. Faça o teste da garrafa antes.');
+ if(S.eq=='drone'&&view=='calda')w.push('Confira na bula se cada produto é liberado para aplicação aérea e o volume mínimo de calda.');
+ if(gf&&c.it.some(p=>p.q<1))w.push('Tem quantidade menor que 1 mL ou 1 g. Use seringa de 1 mL ou balança de precisão.');
+ return w;
+}
+
+/* Cuidados por combinação (Guia prático em mistura de calda, Profª Jackeline) */
+const ativo=p=>N((acha(p.nome).x?.a||'')+' '+p.nome);
+const ACIDO=/glifosato|\b2 4 ?d\b|glufosinato|cletodim|bentazona/,ALS=/sulfuro[mn]|clorimuro[mn]|imazetapir|imazapi|imazaqui|imazamox/;
+function riscos(c){
+ const L=c.it.map(p=>({...p,a:ativo(p)})),tem=(x,t)=>L.filter(p=>x.test(p.a)&&(!t||t.includes(p.form))),nm=l=>[...new Set(l.map(p=>esc(p.nome||p.F.n)))].join(', '),w=[];
+ const fol=L.filter(p=>p.form=='foliar'),fo=nm(fol),gli=tem(/glifosato/),als=tem(ALS),add=(l,t)=>l.length&&w.push(`<b>${nm(l)}</b>${t}`);
+ if(fol.length){
+  add(gli,` com <b>${fo}</b>: se o adubo tiver cálcio, magnésio ou fosfato, o glifosato pode perder força e formar borra no fundo.`);
+  add(tem(/atrazina|diurom|metribuzim/),` com <b>${fo}</b>: adubo muito salino pode formar lama no tanque e entupir filtro.`);
+  add(tem(/conazol|strobi/,['SC','SE']),` com <b>${fo}</b>: adubo concentrado pode separar a calda e formar grumos.`);
+  add(tem(/trina\b|fos\b/,['EC']),` com <b>${fo}</b>: adubo muito salino pode soltar uma camada de óleo por cima.`);
+  if(num(ev().vaz)<100)add(tem(/cletodim|haloxifope/),` com <b>${fo}</b>: se o adubo tiver muita ureia, em pouca água, o graminicida pode perder efeito e queimar folha.`)}
+ if(!L.some(p=>p.form=='cond'))add([...gli,...als],': água dura (com muito cálcio e magnésio) tira a força. Se a sua água for dura, use condicionador antes de tudo.');
+ const ec=L.filter(p=>p.form=='EC'),sus=L.filter(p=>['SC','WG','WP'].includes(p.form));
+ if(ec.length>2&&sus.length>1)w.push('Muitos EC junto com SC, WG ou WP: a calda pode virar “maionese”. Avalie dividir em duas aplicações.');
+ const bio=L.filter(p=>acha(p.nome).x?.b);if(bio.length&&L.length>bio.length)add(bio,': é biológico. Defensivo químico, sal e pH fora da faixa podem matar o microrganismo.');
+ add(L.filter(p=>p.form=='adj'),': óleo ou adjuvante no final, em dose alta, pode talhar a calda de repente. Veja na garrafa antes.');
+ if(L.some(p=>p.form=='cond')&&L.length>2)w.push('Não exagere no redutor de pH: calda abaixo de 3 ou acima de 8 estraga vários produtos.');
+ return w;
+}
+function leph(){
+ const v=num(S.ph),L=R?R.c.it.map(p=>({n:p.nome||p.F.n,a:ativo(p)})):[],ac=L.filter(p=>ACIDO.test(p.a)),sf=L.filter(p=>/sulfuro[mn]|clorimuro[mn]/.test(p.a)),n=l=>esc(l.map(p=>p.n).join(', '));
+ $('phr').innerHTML=!S.ph?'':v>14||!v?'<p class="warn">O pH vai de 0 a 14. Confira o número.</p>':v<3||v>8?`<p class="warn"><b>pH ${f(v,1)} está fora da faixa segura.</b> Abaixo de 3 ou acima de 8 os produtos se degradam mais rápido. Corrija antes de ir para o tanque.</p>`:v>7&&ac.length?`<p class="warn"><b>pH ${f(v,1)}, um pouco alto.</b> ${n(ac)} costuma ser mais bem absorvido em calda levemente ácida.${sf.length?` Mas não acidifique demais: ${n(sf)} se degrada em calda muito ácida.`:''}</p>`:`<p class="s" style="margin-top:10px">Sem alerta para pH ${f(v,1)}. Confira na bula a faixa de cada produto.</p>`;
+}
+
+/* Desenhos */
+const IC={seta:'<path d="M9 5l7 7-7 7"/>',mais:'<path d="M12 4v16M4 12h16"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const gr=v=>v.replace(/ (\S+)$/,' <small>$1</small>');
+const tag=(t)=>`<span class="tag" style="--c:${FO[t]?.c||'#c5ccc7'}">${FO[t]?sig(t):FORA[t]?'Fora':'?'}</span>`;
+
+/* Resultado */
+let R=null;
+function result(){
+ const gf=view=='garrafa';R=null;$('pos').hidden=$('toda').hidden=true;$('irg').hidden=gf;$('topo').innerHTML='';$('acoes').hidden=true;$('t3').textContent=gf?'3. Quanto pôr na garrafa':'3. Quanto pôr no tanque';
+ const e=ev(),vz=num(e.vaz),T=gf?null:tanques(),modo=T&&T.r?(T.n?S.modo:'ultimo'):'cheio',Vo=gf?S.gar:modo=='ultimo'?T.r:num(e.cap),c=calc(Vo,vz);
+ const gs=JSON.stringify([e.vaz,S.prods.filter(p=>p.form&&num(p.dose)).map(p=>[p.nome,p.form,p.dose,p.un])]);if(gs!=S.gsig){S.timer=0;S.sin=[];S.ph='';S.gsig=gs} // receita mudou: teste antigo não vale
+ if(c.cheio){$('irg').hidden=true;$('res').innerHTML='<p class="nota">Os produtos sozinhos já enchem o recipiente. Confira as doses, as unidades e a vazão.</p>';return save()}
+ const tt=gf?'Garrafa':modo=='ultimo'?(T.n?'Último tanque':'Tanque'):'Tanque cheio',st=passos(c,gf);R={c,st,gf,h:`${tt} de ${f(Vo,1)} L`};
+ $('acoes').hidden=false;const nt=[...riscos(c),...avisos(c,gf)],li=l=>l.map(x=>`<p class="nota">${x}</p>`).join('');
+ $('topo').innerHTML=(T&&T.n&&T.r?`<div class="seg" style="margin-top:14px">${[['cheio','Tanque cheio'],['ultimo','Último tanque']].map(([k,t])=>`<label><input type="radio" name="modo" id="modo-${k}" value="${k}" ${modo==k?'checked':''}>${t}</label>`).join('')}</div>`:'')+
+ `<div class="res"><div><span>Calda total</span><p class="big">${f(Vo,1)}<small> L</small></p></div><div><span>${gf?'Água no começo':'Cobre'}</span><p class="big">${gf?gr(ag(c.ini)):f(Vo/vz)+'<small> ha</small>'}</p></div></div>${T?`<p style="margin-top:12px;color:var(--soft)">Para os seus <b>${f(num(S.area))} ha</b>: ${T.n?`${T.n} tanque${T.n>1?'s cheios':' cheio'}`:''}${T.n&&T.r?' e mais ':''}${T.r?`um de ${ag(T.r)}`:''}.</p>`:''}`;
+ $('zap').href='https://wa.me/?text='+encodeURIComponent(texto(1));
+ $('res').innerHTML=`<div style="margin-top:8px">${st.map((s,i)=>`<div class="st"><i class="${s.t?'':'x'}">${i+1}</i><span><b>${esc(s.b)}</b>${s.n||s.t?`<span class="s">${esc([s.t,s.n].filter(Boolean).join('. '))}</span>`:''}</span><strong>${s.v}</strong></div>`).join('')}</div><p class="s" style="margin-top:12px">Espere cada produto misturar bem antes do próximo.</p>${li(nt.slice(0,3))}${nt.length>3?`<details><summary>Ver mais ${nt.length-3} cuidado${nt.length>4?'s':''}</summary>${li(nt.slice(3))}</details>`:''}`;
+ if(T&&T.n+(T.r?1:0)>1){const a=calc(T.T,vz);$('toda').hidden=false;$('toda').innerHTML=`<h2>Para a área toda</h2>${[['Água',(a.vs?'± ':'')+ag(a.agua)],...a.it.map(p=>[p.nome||p.F.n,qt(p.q,p.l)])].map(([x,y])=>`<div class="row"><span>${esc(x)}</span><span class="q">${y}</span></div>`).join('')}`}
+ if(gf){$('pos').hidden=false;sinais();relogio();$('ph').value=S.ph||'';leph()}save();
+}
+function atual(){ // resultado aparece na mesma página assim que dá para calcular
+ const m=falta().map(x=>x[0]),ok=!m.length;$('e3').hidden=!ok;$('falta').hidden=ok;$('outra').hidden=!S.prods.length;
+ if(ok)return result();R=null;$('pos').hidden=$('toda').hidden=$('irg').hidden=true;$('falta').textContent=`O resultado aparece aqui. Falta ${m.length>1?m.slice(0,-1).join(', ')+' e '+m.at(-1):m[0]}.`;save()}
+function texto(z){ // z: com negrito do WhatsApp
+ const b=t=>z?`*${t}*`:t,{c,gf}=R,vz=num(ev().vaz),T=gf?null:tanques(),l=s=>s.map((x,i)=>`${i+1}. ${x.b}${x.v?': '+b(x.v):''}${/^Pare na/.test(x.n)?' ('+x.n.slice(0,-1).toLowerCase().replace(/ l$/,' L').replace(/ ml$/,' mL')+')':''}`);
+ const o=[b(gf?`Teste da garrafa, ${f(c.V)} L`:'Calda para '+EQ[S.eq].n.toLowerCase()),`Vazão: ${f(vz)} L/ha`];if(T)o.push(`Área: ${f(num(S.area))} ha`);
+ if(T&&T.n&&T.r){o.push('',b(`${T.n} tanque${T.n>1?'s':''} de ${f(num(ev().cap),1)} L, em cada um:`),...l(passos(calc(num(ev().cap),vz))),'',b(`Último tanque, de ${f(T.r,1)} L:`),...l(passos(calc(T.r,vz))))}
+ else o.push(...(gf?[]:[`Tanque: ${f(c.V,1)} L`+(T&&T.n>1?` (fazer ${T.n})`:'')]),'',b('Colocar nesta ordem:'),...l(R.st));
+ o.push('',gf?'Fechar, agitar bem e olhar depois de 2 horas.':'Esperar cada produto misturar bem antes do próximo.');return o.join('\n')}
+function guia(){
+ const g=$('guia'),i=S.passo;if(!R||i<0||i>=R.st.length){S.passo=-1;g.hidden=true;document.body.style.overflow='';return save()}
+ const s=R.st[i],u=i==R.st.length-1;g.hidden=false;document.body.style.overflow='hidden';
+ g.innerHTML=`<header><span>Passo ${i+1} de ${R.st.length}</span><button class="lk" id="gx">Sair</button></header><div class="pr">${R.st.map((_,j)=>`<i class="${j<=i?'ok':''}"></i>`).join('')}</div><div class="meio"><h3>${esc(s.b)}</h3>${s.v?`<p class="big ${s.v.length>6?'l':''}">${gr(s.v)}</p>`:''}<p style="font-size:20px;font-weight:600">${esc([s.t,s.n,s.t?'Espere misturar bem':''].filter(Boolean).join('. '))}</p></div><div class="par">${i?'<button class="alt" id="gv">Voltar</button>':''}<button class="go" id="gn">${u?'Terminei':'Feito, próximo'}</button></div>`;$('gn').focus({preventScroll:true});save();
+}
+function sinais(){
+ $('sig').innerHTML=[...SIG,'Nada disso, ficou uniforme'].map((t,i)=>`<label class="ck"><input type="checkbox" id="sg-${i}" data-sg="${i}" ${S.sin.includes(i)?'checked':''}>${t}</label>`).join('');
+ $('ver').innerHTML=!S.sin.length?'':S.sin.includes(5)?'<p class="bem"><b>Passou no teste físico.</b> A garrafa não mostra perda de efeito nem reação química, então a bula e o agrônomo continuam valendo.</p>':'<p class="warn"><b>Não leve essa mistura para o tanque.</b> Confira a ordem e a bula, repita o teste e, se acontecer de novo, aplique separado ou fale com o agrônomo.</p>';
+}
+function relogio(){
+ const hh=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),z=S.timer+H2,m=Math.ceil((z-Date.now())/6e4);
+ $('rel').textContent=!S.timer?'Feche, agite bem e deixe parada. Olhe com 15 minutos e de novo com 2 horas.':m>105?`Primeira olhada às ${hh(S.timer+9e5)}. A final é às ${hh(z)}`:m>0?`Olhada final às ${hh(z)}, faltam ${m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'}`:`Já deu 2 horas (às ${hh(z)}). Pode olhar.`;
+ $('tim').textContent=S.timer?'Zerar o tempo':'Agitei, começar a contar';
+}
+
+/* Folha de produto */
+let E=null,nv=false,modoF='',sel=-1;
+const temP=p=>p.nome||p.form||num(p.dose);
+function prods(){
+ S.prods=S.prods.filter(temP);
+ $('prods').innerHTML=S.prods.map(p=>`<div class="pd"><button data-ed="${p.id}" aria-label="Editar ${esc(p.nome||FO[p.form]?.n)}"><b>${esc(p.nome||FO[p.form]?.n)}</b><span class="s">${!p.form?'<span style="color:var(--bad)">Falta escolher o tipo</span>':FORA[p.form]?'Não vai na calda':(FO[p.form].k?FO[p.form].n:p.form)+' · '+(num(p.dose)?esc(p.dose)+' '+p.un:'<span style="color:var(--bad)">falta a dose</span>')}</span></button><button class="lk" data-ed="${p.id}" tabindex="-1" aria-hidden="true">Editar</button><button class="lk" data-ti="${p.id}" style="color:var(--bad)" aria-label="Tirar ${esc(p.nome)}">Tirar</button></div>`).join('');
+ atual();
+}
+function folha(t,html,alta){$('ft').textContent=t;$('corpo').innerHTML=html;$('folha').classList.toggle('alta',!!alta);$('veu').hidden=$('folha').hidden=false;document.body.style.overflow='hidden'}
+function fecha(){$('veu').hidden=$('folha').hidden=true;document.body.style.overflow='';E=null;modoF=''}
+function editar(p){nv=!p;E=p?{...p}:novo();modoF='prod';$('fx').textContent='Cancelar';$('fr').style.visibility=nv?'hidden':'';
+ folha(nv?'Novo produto':'Editar produto',`<input id="busca" placeholder="Nome do produto" aria-label="Nome do produto" maxlength="70" autocomplete="off" autocapitalize="off" value="${esc(E.nome)}"><div id="achados"></div><div id="det"></div>`,1);
+ if(nv){$('busca').focus();achados()}else det()}
+function achados(){
+ const r=busca(E.nome);let g;sel=-1;$('det').innerHTML='';
+ const lit=E.nome.trim()&&!r.some(x=>N(x.n)==N(E.nome));
+ $('achados').innerHTML=(DB?'':`<p class="s" style="padding-top:12px">${erro?'A lista de produtos não carregou. Digite o nome e escolha o tipo.':'Carregando a lista de produtos…'}</p>`)+r.map(x=>{const G=x.e==2?'Que você já usou':x.e?'Adjuvantes e adubos':'Agrofit, Ministério da Agricultura',t=x.f||acha(x.n).f;return(G!=g?`<p class="gr">${g=G}</p>`:'')+`<button class="op" data-pk="${esc(x.n)}"><span><b>${esc(x.n)}</b>${x.a?`<span class="s">${esc(x.a)}</span>`:''}</span>${t&&t!='?'?tag(t):''}</button>`}).join('')+(lit?`<button class="op" data-pk="${esc(E.nome.trim())}"><span><b>Usar “${esc(E.nome.trim())}”</b></span></button>`:'')}
+const opc=(l,rot)=>l.map(x=>`<button class="op" data-us="${x.f}" data-n="${esc(x.n||'')}"><span><b>${esc(x.t||x.n)}</b></span>${rot==0?'':tag(x.f)}</button>`).join('');
+function det(troca){
+ const p=E,a=p.man?{f:p.form,de:'você'}:acha(p.nome),F=FO[p.form];let h='';$('achados').innerHTML='';
+ if(troca)h=`<p class="gr">Qual é o tipo no rótulo?</p>${opc(Object.entries(FO).map(([k,x])=>({f:k,t:x.n})))}`;
+ else if(!p.form)h=a.op?`<p class="gr">Tem mais de um tipo com esse nome. Qual está no rótulo?</p>${opc(a.op.map(x=>({f:x.f,t:FO[x.f]?.n||'Tratamento de sementes ou uso sem água'})))}`:
+  a.q?`<p class="gr">O que ele faz na calda?</p>${opc([{f:'cond',t:'Corrige a água, tira espuma ou reduz deriva'},{f:'adj',t:'Óleo, espalhante ou adjuvante'},{f:'foliar',t:'Adubo foliar'}],0)}`:
+  `<p style="margin-top:14px">Não achei esse nome no Agrofit. Adjuvante e adubo não ficam nessa lista.</p><p class="gr">Escolha o tipo que está no rótulo</p>${opc(Object.entries(FO).map(([k,x])=>({f:k,t:x.n})))}`;
+ else{
+  const de=a.x?`${a.x.g?`Os ${a.x.g} registros com esse nome são desse tipo`:esc(a.x.a)}${a.x.r?`. Agrofit nº ${esc(a.x.r)}`:'. Agrofit'}`:{'você':'Tipo que você escolheu',nome:'Tipo lido no nome. Confira no rótulo',estoque:'Adjuvante ou adubo'}[a.de]||'';
+  h=`<div class="id">${tag(p.form)}<span><b>${F?F.n:'Não vai na calda'}</b><span class="s">${de}</span></span><button class="lk" id="troca">Trocar</button></div>`;
+  if(a.ou?.length)h+=`<p class="gr">Também existe em outro tipo. É algum destes?</p>${opc(a.ou)}`;
+  h+=F?`<label class="lb" for="dose">Dose da bula ou receita</label><input id="dose" data-num inputmode="decimal" placeholder="0" value="${esc(p.dose)}"><div class="seg" style="margin-top:8px">${uns(p).map((u,i)=>`<label><input type="radio" name="un" id="un-${i}" value="${u}" ${p.un==u?'checked':''}>${u}</label>`).join('')}</div><p id="prev" style="margin:12px 2px 0;min-height:44px"></p><button class="go" id="ok" style="margin-top:8px">${nv?'Adicionar à calda':'Salvar'}</button>`:`<p class="warn">${FORA[p.form]}</p>`}
+ $('det').innerHTML=h;if($('prev'))previa()}
+function previa(){
+ const p=E,vz=num(ev().vaz),gf=view=='garrafa',Vo=gf?S.gar:num(ev().cap),d=num(p.dose),al=/^(L|kg)\/ha/.test(p.un)&&d>10,m=/kg/.test(p.un)?'g/ha':'mL/ha';$('ok').disabled=!d;
+ $('prev').innerHTML=al?`<span style="color:var(--bad)">${esc(p.dose)} ${p.un} é muito. Não seria ${m}?</span> <button class="lk" data-mu="${m}">Mudar</button>`:d&&vz&&Vo?`<b>${qt(porL(p,vz)*Vo,liq(p))}</b> <span class="s">${gf?'na garrafa':'no tanque'} de ${f(Vo,1)} L</span>`:''}
+
+/* Delta T */
+const CLI={ct:'t',cu:'u',cv:'v',cc:'c',ci:'i'};
+function umido(t,u){ // bulbo úmido pela equação psicrométrica
+ const es=x=>6.112*Math.exp(17.62*x/(243.12+x)),e=es(t)*u/100;let a=-40,b=t;for(let i=0;i<50;i++){const m=(a+b)/2;es(m)-6.62e-4*1000*(t-m)>e?b=m:a=m}return(a+b)/2}
+let CR=null;
+function abreClima(){S.cl??={};for(const[i,k]of Object.entries(CLI))$(i).type=='checkbox'?$(i).checked=!!S.cl[k]:$(i).value=S.cl[k]||'';clima()}
+function clima(){
+ const x=S.cl,tem=k=>x[k]!=null&&x[k]!=='',t=num(x.t),u=num(x.u),v=num(x.v),m=[];CR=null;
+ if(!tem('t'))m.push('a temperatura');if(!tem('u'))m.push('a umidade');
+ const ruim=tem('t')&&(t>50||t<1)?'Confira a temperatura: o valor não parece certo.':tem('u')&&(u>100||u<5)?'Confira a umidade: ela vai de 5 a 100%.':v>120?'Confira o vento: o valor não parece certo.':'';
+ $('cres').hidden=!!(m.length||ruim);$('cfalta').hidden=!m.length&&!ruim;$('cfalta').textContent=ruim||`Digite ${m.join(' e ')} para ver o Delta T.`;if(m.length||ruim)return;
+ const w=umido(t,u),d=Math.round((t-w)*10)/10,n=[],add=(k,r,p)=>n.push({k,r,p});
+ if(x.c)add(2,'Chuva chegando','Não aplique: a chuva lava o produto.');
+ if(x.i)add(2,'Ar parado, sinal de inversão térmica','A gota fina fica suspensa e pode ir parar longe do alvo.');
+ d>10?add(2,`Delta T ${f(d,1)}: ar muito seco`,'A gota evapora antes de agir. Evite acima de 10.'):d>8?add(1,`Delta T ${f(d,1)}: ar seco`,'Passou da faixa de 2 a 8. A gota começa a evaporar rápido.'):d<2?add(u>95?2:1,`Delta T ${f(d,1)}: ar muito úmido`,'A gota dura muito no ar, com risco de deriva, e pode escorrer da folha com orvalho.'):add(0,`Delta T ${f(d,1)}`,'Dentro da faixa de 2 a 8.');
+ if(tem('v'))v<3?add(2,`Vento de ${f(v,1)} km/h: parado demais`,'Abaixo de 3 km/h tem risco de inversão térmica e deriva.'):v>10?add(2,`Vento de ${f(v,1)} km/h: forte demais`,'Acima de 10 km/h o risco de deriva é alto.'):v>6.5?add(1,`Vento de ${f(v,1)} km/h`,'Serve para a maioria, mas evite aplicar herbicida.'):add(0,`Vento de ${f(v,1)} km/h`,'Brisa leve, boa para aplicar.');
+ u<50?add(2,`Umidade de ${f(u,0)}%`,'Baixa demais. O mínimo fica em torno de 50 a 55%.'):u<55?add(1,`Umidade de ${f(u,0)}%`,'No limite. O mínimo fica em torno de 50 a 55%.'):add(0,`Umidade de ${f(u,0)}%`,'Acima do mínimo.');
+ t>30?add(1,`Temperatura de ${f(t,1)} °C`,t>32?'Acima do ideal. Prefira as horas mais frescas.':'Perto do limite. Prefira as horas mais frescas.'):t<15?add(1,`Temperatura de ${f(t,1)} °C`,'Frio: a planta absorve menos o produto sistêmico.'):add(0,`Temperatura de ${f(t,1)} °C`,'Boa.');
+ n.sort((a,b)=>b.k-a.k);const p=n[0].k,ver=p==2?'Não aplique agora':!tem('v')?'Falta medir o vento':p?'Aplique com atenção':'Pode aplicar';CR={ver,d,w,n,t,u,v:tem('v')?v:null};
+ const P=y=>Math.min(100,y/14*100);
+ $('cout').innerHTML=`<div class="res"><div style="grid-column:1/-1"><span>Condição</span><p class="big" style="font-size:31px">${ver}</p></div><div><span>Delta T</span><p class="big">${f(d,1)}<small> °C</small></p></div><div><span>Bulbo úmido</span><p class="big">${f(w,1)}<small> °C</small></p></div></div>
+ <div class="regua" role="img" aria-label="Delta T ${f(d,1)}, faixa boa de 2 a 8"><div class="f"><i style="width:${P(2)}%;background:#ffcf4d"></i><i style="width:${P(6)}%;background:#86e29b"></i><i style="width:${P(2)}%;background:#ffcf4d"></i><i style="flex:1;background:#ff9c86"></i></div><u style="left:${P(d)}%"></u><p>${[2,8,10].map(y=>`<span style="left:${P(y)}%">${y}</span>`).join('')}</p></div>
+ ${n.map(y=>`<p class="nota ${['ok','','no'][y.k]}"><span class="r">${y.r}</span>${y.p}</p>`).join('')}<p class="s" style="margin-top:12px">O tempo muda rápido. Meça de novo a cada 15 a 20 minutos.</p>`;
+ $('czap').href='https://wa.me/?text='+encodeURIComponent([`*${ver}*`,`Medido em ${agora(S.clt)}`,'',`Delta T: *${f(d,1)}*`,...n.filter(y=>!/^Delta/.test(y.r)||y.k).map(y=>`- ${y.r}. ${y.p}`)].join('\n'));
+}
+
+/* PDF */
+const agora=t=>new Date(t||Date.now()).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
+const limpo=h=>new DOMParser().parseFromString(h,'text/html').body.textContent;
+let JS=null;const carregaPDF=()=>JS??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='js/jspdf.js';e.onload=()=>ok(window.jspdf.jsPDF);e.onerror=()=>{JS=null;no(Error('jspdf'))};document.head.append(e)});
+const DL=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+function folhaPDF(J,tit,sub){
+ const d=new J({unit:'mm',format:'a4'}),X=16,W=178;let y=0;
+ const fonte=(t,b,c)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(t);d.setTextColor(...(c||[27,33,29]))},cabe=h=>{if(y+h>280){d.addPage();y=18}};
+ d.setFillColor(160,68,10);d.rect(0,0,210,34,'F');fonte(22,1,[255,255,255]);d.text(tit,X,16);fonte(11,0,[255,234,219]);d.text(sub,X,25);y=44;
+ return{d,
+  par(t,b,c){fonte(11,b,c);d.splitTextToSize(t,W).forEach(l=>{cabe(6);fonte(11,b,c);d.text(l,X,y);y+=5.5})},
+  sec(t){y+=8;cabe(24);fonte(14,1,[138,53,10]);d.text(t,X,y);y+=3;d.setDrawColor(223,226,221);d.line(X,y,X+W,y);y+=1},
+  lin(n,t,s,v){fonte(9.5);const ls=s?d.splitTextToSize(s,W-62):[],h=9+ls.length*4.3;cabe(h);if(n){d.setFillColor(160,68,10);d.circle(X+4,y+5.6,3.7,'F');fonte(10,1,[255,255,255]);d.text(String(n),X+4,y+7,{align:'center'})}
+   const x=n?X+12:X;fonte(12,1);d.text(d.splitTextToSize(t,W-56)[0],x,y+6.5);fonte(13,1);d.text(v||'',X+W,y+6.8,{align:'right'});fonte(9.5,0,[93,101,95]);ls.forEach((l,i)=>d.text(l,x,y+11+i*4.3));y+=h+1;d.setDrawColor(223,226,221);d.line(X,y,X+W,y)},
+  item(t){fonte(10.5);d.splitTextToSize(t,W-5).forEach((l,i)=>{cabe(6);fonte(10.5);if(!i){d.setFillColor(238,132,52);d.circle(X+1.2,y+3.4,.9,'F')}d.text(l,X+5,y+4.6);y+=5})
+   ;y+=1.5},
+  esp(n){y+=n}}}
+function pdfCalda(J){
+ const{c,gf}=R,vz=num(ev().vaz),T=gf?null:tanques(),cap=num(ev().cap),P=folhaPDF(J,gf?'Teste da garrafa':'Calda para '+EQ[S.eq].n.toLowerCase(),`Gerado em ${agora()}`);
+ P.par([gf?`Garrafa com ${f(c.V)} L de calda`:`Tanque de mistura: ${f(cap,1)} L`,`Vazão: ${f(vz)} L/ha`,...(T?[`Área: ${f(num(S.area))} ha`]:[])].join('     '),1);
+ const L=st=>st.forEach((s,i)=>P.lin(i+1,s.b,[s.t,s.n].filter(Boolean).join('. '),s.v));
+ if(T&&T.n&&T.r){P.sec(`${T.n} tanque${T.n>1?'s':''} de ${f(cap,1)} L, em cada um`);L(passos(calc(cap,vz)));P.sec(`Último tanque, de ${f(T.r,1)} L`);L(passos(calc(T.r,vz)))}
+ else{P.sec(gf?'Coloque nesta ordem':`Tanque de ${f(c.V,1)} L${T&&T.n>1?` (fazer ${T.n})`:''}, nesta ordem`);L(R.st)}
+ const mt=T&&T.n+(T.r?1:0)>1;if(!mt){P.sec('Doses usadas');c.it.forEach(p=>P.lin(0,p.nome||p.F.n,'',`${p.dose} ${p.un}`))}
+ if(mt){const a=calc(T.T,vz);P.sec('Para a área toda');P.lin(0,'Água','',(a.vs?'± ':'')+ag(a.agua));a.it.forEach(p=>P.lin(0,p.nome||p.F.n,`Dose: ${p.dose} ${p.un}`,qt(p.q,p.l)))}
+ const nt=[...riscos(c),...avisos(c,gf)].map(limpo);if(nt.length){P.sec('Cuidados');P.esp(2);nt.forEach(P.item)}
+ P.esp(5);P.par(gf?'Feche, agite bem, olhe com 15 minutos e de novo com 2 horas.':'Espere cada produto misturar bem antes do próximo e aplique logo depois do preparo.');P.par('Se a bula mandar outra ordem ou dose, siga a bula e a receita agronômica.');
+ return[P.d,gf?'teste-da-garrafa':'calda-'+{drone:'drone',pulv:'pulverizador',costal:'costal'}[S.eq]]}
+function pdfClima(J){
+ const P=folhaPDF(J,CR.ver,`Condição do tempo medida em ${agora(S.clt)}`);
+ P.sec('Medidas');P.lin(0,'Temperatura do ar','',f(CR.t,1)+' °C');P.lin(0,'Umidade relativa','',f(CR.u,0)+'%');P.lin(0,'Vento','',CR.v==null?'não medido':f(CR.v,1)+' km/h');P.lin(0,'Bulbo úmido','',f(CR.w,1)+' °C');P.lin(0,'Delta T','',f(CR.d,1)+' °C');
+ P.sec('Avaliação');CR.n.forEach(y=>P.lin(0,y.r,y.p,['Bom','Atenção','Não aplicar'][y.k]));P.esp(6);P.par('A bula vale mais. Se ela pedir outro limite, siga a bula.');return[P.d,'delta-t']}
+async function baixa(faz,b){
+ b.disabled=true;try{const J=await carregaPDF(),[d,n]=faz(J),h=new Date(),nome=`${n}-${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.pdf`;
+  if(!window.claude?.use){const a=new File([d.output('blob')],nome,{type:'application/pdf'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[a]})){try{await navigator.share({files:[a]});return}catch(e){if(e.name=='AbortError')return}}return d.save(nome)}
+  const D=await Promise.race([DL,new Promise(k=>setTimeout(k,9e3,null))]);if(!D)return toast('O PDF não está disponível aqui. Use o botão do WhatsApp.');
+  try{await D.save({filename:nome,data:d.output('blob')});toast('PDF pronto.')}catch(e){if(e?.code!='declined')toast(e?.code=='host_unavailable'?'Este aplicativo não salva arquivo. Abra o link no navegador do celular para baixar o PDF.':'Não consegui salvar o PDF. Tente de novo ou use o WhatsApp.')}
+ }catch(e){toast('Não consegui montar o PDF. Confira a internet e tente de novo.')}finally{b.disabled=false}}
+
+/* Telas */
+function campos(){const e=ev(),g=view=='garrafa';$('cap').value=e.cap;$('vaz').value=e.vaz;$('area').value=S.area;$('fcap').hidden=$('farea').hidden=g;$('fgar').hidden=!g;$('nums').className='nums'+(g?' g':'');$('cal').hidden=S.eq!='costal';
+ $('eqs').innerHTML=Object.entries(EQ).map(([k,x])=>`<label><input type="radio" name="eq" id="eq-${k}" value="${k}" ${S.eq==k?'checked':''}>${k=='costal'?'Costal':x.n}</label>`).join('');
+ $('gars').innerHTML=[[2,'2 L'],[1,'1 L']].map(([v,t])=>`<label><input type="radio" name="gar" id="gar-${v}" value="${v}" ${S.gar==v?'checked':''}>${t}</label>`).join('')}
+function etapa(n){$('tit').textContent=TOOLS.find(t=>t.id==view).t;campos();prods();if(n==3&&!$('e3').hidden)scrollTo(0,$('e3').getBoundingClientRect().top+scrollY-64);else scrollTo(0,0)}
+function lista(){
+ $('rec').innerHTML=REC.length?REC.map((r,i)=>`<div class="li"><span><button data-abre="${i}" style="width:100%;min-height:44px"><b>${esc(r.nome)}</b><span class="s">${EQ[r.eq].n}, ${esc(r.vaz)} L/ha, ${r.prods.length} produto${r.prods.length>1?'s':''}</span></button></span><button class="lk s" data-rdel="${i}" aria-label="Apagar ${esc(r.nome)}">Apagar</button></div>`).join(''):'<p class="s" style="margin:8px 4px">Nenhuma ainda. Na calda pronta, toque em Salvar receita.</p>';
+ view='calda';const ok=!falta().length;view='inicio';const n=S.prods.filter(p=>FO[p.form]).length;
+ $('ult').innerHTML=ok?`<h2>Última calda</h2><a class="li" href="#calda"><span><b>${esc(S.prods.filter(p=>FO[p.form]).map(p=>p.nome||FO[p.form].n).slice(0,3).join(', '))}${n>3?` e mais ${n-3}`:''}</b><span class="s">${EQ[S.eq].n}, ${esc(ev().vaz)} L/ha</span></span>${ic('seta')}</a>`:''}
+let tt;function toast(m,un){clearTimeout(tt);const t=$('toast');t.textContent=m;if(un){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{un();t.hidden=true};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,5000)}
+function tela(){
+ const h=location.hash.slice(1),n=TOOLS.some(t=>t.id==h)?h:'inicio',era=view;view=n;S.passo=-1;$('guia').hidden=true;fecha();
+ $('inicio').hidden=n!='inicio';$('calc').hidden=n=='inicio'||n=='delta';$('clima').hidden=n!='delta';
+ if(n=='inicio'){lista();scrollTo(0,0)}else if(n=='delta'){if(Date.now()-(S.clt||0)>36e5)S.cl={};abreClima();scrollTo(0,0)}else etapa(era?(n=='garrafa'&&era=='calda'||abrir?3:1):1);abrir=0;
+}
+let abrir=0;
+const cont=m=>{clearTimeout(tt);$('toast').hidden=true};
+document.addEventListener('input',e=>{const t=e.target;cont();
+ if('num'in t.dataset){const v=t.value.replace(/\./g,',').replace(/[^\d,]/g,'').replace(/,(?=.*,)/g,'');if(v!=t.value)t.value=v}
+ if(t.id=='cap'||t.id=='vaz')ev()[t.id]=t.value;else if(t.id=='area')S.area=t.value;
+ else if(t.id=='busca'){E.nome=t.value;E.man=0;aplica(E);achados();return}
+ else if(CLI[t.id]){S.cl[CLI[t.id]]=t.type=='checkbox'?t.checked:t.value;S.clt=Date.now();clima();save();return}
+ else if(t.id=='ph'){S.ph=t.value;leph()}
+ else if(t.id=='dose'){E.dose=t.value;previa();return}
+ else if(t.id=='call'){$('usacal').disabled=!num(t.value);$('vcal').textContent=num(t.value)?`Vazão: ${f(num(t.value)*100)} L/ha`:'';return}
+ else return;atual()});
+document.addEventListener('keydown',e=>{
+ if(e.key=='Escape'){if(!$('guia').hidden){S.passo=-1;guia()}else if(!$('folha').hidden)fecha()}
+ if(e.target.id=='busca'&&/Arrow(Up|Down)|Enter/.test(e.key)){const b=[...$('achados').querySelectorAll('.op')];e.preventDefault();if(!b.length)return;if(e.key=='Enter')return b[Math.max(sel,0)].click();sel=(sel+(e.key=='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.classList.toggle('on',i==sel));b[sel].scrollIntoView({block:'nearest'})}
+ else if(e.key=='Enter'&&e.target.id=='dose'&&!$('ok').disabled)$('ok').click();
+ else if(e.key=='Enter'&&e.target.id=='nrec')$('grec').click()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(t.name=='eq'){S.eq=t.value;campos();prods();$('eq-'+S.eq).focus({preventScroll:true});save()}
+ else if(t.name=='gar'){S.gar=+t.value;atual()}
+ else if(t.name=='un'){E.un=t.value;previa()}
+ else if(t.name=='modo'){S.modo=t.value;result();$('modo-'+S.modo).focus({preventScroll:true})}
+ else if(d.sg){const i=+d.sg;S.sin=t.checked?(i==5?[5]:[...S.sin.filter(x=>x!=5),i]):S.sin.filter(x=>x!=i);sinais();$('sg-'+i).focus();save()}});
+$('veu').onclick=fecha;
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,I=b.id;
+ if(I=='volta')location.hash='inicio';
+ else if(I=='outra'){const a=S.prods,z=S.area;S.prods=[];S.area='';campos();prods();toast('Calda limpa.',()=>{S.prods=a;S.area=z;campos();prods()})}
+ else if(d.ti){const a=S.prods;S.prods=a.filter(p=>p.id!=d.ti);prods();toast('Produto tirado.',()=>{S.prods=a;prods()})}
+ else if(I=='add')editar();
+ else if(d.ed)editar(S.prods.find(p=>p.id==d.ed));
+ else if(I=='fx')fecha();
+ else if(I=='fr'){const a=S.prods;S.prods=a.filter(p=>p.id!=E.id);fecha();prods();save();toast('Produto tirado.',()=>{S.prods=a;prods();save()})}
+ else if('pk'in d){E.nome=d.pk;E.man=0;aplica(E);$('busca').value=d.pk;det();$('dose')?.focus()}
+ else if(d.us){const k=N(E.nome),op=acha(E.nome).op;if(d.n){E.nome=d.n;E.man=0;$('busca').value=d.n;aplica(E);if(E.form!=d.us){E.form=d.us;E.man=1}}else{E.form=d.us;E.man=1;if(k&&!op)LIB[k]={n:E.nome.trim(),form:d.us,m:1}}if(!uns(E).includes(E.un))E.un=uns(E)[0];det();$('dose')?.focus()}
+ else if(I=='troca')det(1);
+ else if(d.mu){E.un=d.mu;det()}
+ else if(I=='ok'){const i=S.prods.findIndex(p=>p.id==E.id);if(i<0)S.prods.push(E);else S.prods[i]=E;const kn=N(E.nome);if(kn&&FO[E.form])LIB[kn]={...LIB[kn],n:E.nome.trim(),form:E.form,u:Date.now()};fecha();prods();save()}
+ else if(I=='cal'){modoF='cal';$('fr').style.visibility='hidden';folha('Medir a vazão','<p>Marque 100 m² (10 × 10 m), pulverize só com água no seu passo normal e meça quanto gastou.</p><label class="lb" for="call">Litros gastos</label><input id="call" data-num inputmode="decimal"><p id="vcal" style="min-height:24px;margin:10px 0;font-weight:600"></p><button class="go" id="usacal" disabled>Usar essa vazão</button>');$('call').focus()}
+ else if(I=='usacal'){ev().vaz=String(Math.round(num($('call').value)*1000)/10).replace('.',',');fecha();campos();prods();save()}
+ else if(I=='sav'){$('fr').style.visibility='hidden';folha('Salvar receita','<label class="lb" for="nrec" style="margin-top:4px">Nome da receita</label><input id="nrec" maxlength="60" autocomplete="off"><button class="go" id="grec" style="margin-top:14px">Salvar</button>');$('nrec').focus()}
+ else if(I=='grec'){const n=$('nrec').value.trim();if(!n)return $('nrec').focus();REC=[{nome:n,eq:S.eq,...ev(),prods:S.prods.filter(p=>p.form&&num(p.dose)).map(p=>({...p}))},...REC.filter(r=>r.nome!=n)];fecha();save();toast('Receita salva na tela inicial.')}
+ else if(I=='prep'){S.passo=0;guia()}else if(I=='gx'){S.passo=-1;guia()}else if(I=='gv'){S.passo--;guia()}
+ else if(I=='gn'){const u=S.passo==R.st.length-1;S.passo=u?-1:S.passo+1;guia();if(u){if(R.gf)$('pos').scrollIntoView();toast(R.gf?'Agora feche, agite e comece a contar.':'Calda pronta. Aplique logo depois do preparo.')}}
+ else if(I=='tim'){S.timer=S.timer?0:Date.now();S.sin=[];sinais();relogio();save()}
+ else if(I=='pdf')baixa(pdfCalda,b);
+ else if(I=='cpdf')baixa(pdfClima,b);
+ else if(d.abre){const r=REC[d.abre];S.eq=r.eq;S.eqv[r.eq]={cap:r.cap,vaz:r.vaz};S.prods=r.prods.map(p=>({...p,id:novo().id}));S.prods.forEach(aplica);S.area='';S.timer=0;S.sin=[];save();abrir=1;location.hash='calda'}
+ else if(d.rdel){const a=REC;REC=a.filter((_,i)=>i!=d.rdel);lista();save();toast('Receita apagada.',()=>{REC=a;if(view=='inicio')lista();save()})}});
+$('tools').innerHTML=TOOLS.map(t=>`<a href="#${t.id}"><span><b>${t.t}</b>${t.d}</span>${ic('seta')}</a>`).join('');
+addEventListener('hashchange',tela);setInterval(()=>{if(!$('pos').hidden)relogio()},2e4);
+/* App instalado: funciona sem internet (fora do Claude) */
+const NOVIDADES=[{v:1,itens:['Primeira versão para instalar no celular e usar sem internet.']}]; // a cada atualização, acrescente {v:N,itens:[...]} no fim
+if(!window.claude&&'serviceWorker'in navigator&&document.querySelector('link[rel=manifest]')){
+ let ped=null,pronto=false;const dentro=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,cel=ios||/Android/.test(navigator.userAgent);
+ const cartao=()=>{const e=$('inst');e.hidden=dentro()&&pronto;e.innerHTML=dentro()?'<p>Guardando o app para usar sem internet. Não feche ainda.</p>':`<h2 style="margin:0 0 6px">Instale no celular</h2><p class="s">${pronto?'Já está guardado neste aparelho e abre sem internet.':'Guardando o app para usar sem internet…'}</p>${ped?'<button class="go" id="binst" style="margin-top:12px">Instalar</button>':`<p style="margin-top:10px">${ios?'No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.':cel?'No Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.':'Abra este endereço no celular para instalar.'}</p>`}`;
+  if($('binst'))$('binst').onclick=async()=>{ped.prompt();await ped.userChoice;ped=null;cartao()}};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ped=e;cartao()});addEventListener('appinstalled',()=>{ped=null;$('inst').hidden=true});
+ cartao();navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{pronto=true;cartao();navigator.storage?.persist?.()}).catch(()=>{$('inst').innerHTML='<p>Não consegui guardar o app para usar sem internet. Abra de novo com internet boa.</p>'});
+ setTimeout(()=>carregaPDF().catch(()=>{}),2500);
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(a&&!navigator.onLine&&cel){e.preventDefault();location.href=a.href.replace('https://wa.me/','whatsapp://send')}});
+ const ult=NOVIDADES.at(-1).v;let vi=0;try{vi=+localStorage.getItem('caldaCampo.versao')||0;localStorage.setItem('caldaCampo.versao',ult)}catch(e){}
+ if(vi&&vi<ult)setTimeout(()=>{$('fr').style.visibility='hidden';folha('O que mudou',`<ul style="padding-left:20px">${NOVIDADES.filter(n=>n.v>vi).flatMap(n=>n.itens).map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('')}</ul>`);$('fx').textContent='Fechar'},600)}
+const start=d=>{if(d?.S)S={...S,...d.S};tela();
+ fetch('produtos.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{carrega(j);S.prods.forEach(p=>{if(p.nome)aplica(p)})}).catch(()=>{erro=true}).finally(()=>{if(modoF=='prod'&&!$('dose'))achados();else if(!$('calc').hidden&&!E)prods()})};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
