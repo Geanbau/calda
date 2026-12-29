@@ -138,6 +138,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-siz
     <section class="card"><h2>1. O que vai aplicar</h2><div class="seg" id="pt" role="radiogroup" aria-label="Tipo de produto"></div><div class="seg" id="ph2" role="radiogroup" aria-label="Tipo de herbicida" style="margin-top:10px"></div>
       <p class="lb" id="pcl">Cultura</p><div class="seg" id="pc" role="radiogroup" aria-labelledby="pcl"></div></section>
     <section class="fogo"><h2>2. Ponto de partida</h2><div id="pr"></div></section>
+    <section class="card"><h2>3. Testes do seu drone</h2><div id="pd"></div><button class="go" id="padd">+ Adicionar teste</button></section>
     <section class="card"><h2 id="pet"></h2><div id="pe"></div></section>
     <a class="card li" href="#delta"><span><b>Ver o Delta T antes de voar</b><span class="s">Vento, umidade e temperatura</span></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
     <div style="padding:8px 6px"><details><summary>De onde vêm esses números</summary><ul class="src">
@@ -204,7 +205,7 @@ const ev=()=>S.eqv[S.eq]??={cap:EQ[S.eq].cap,vaz:EQ[S.eq].vaz};
 const it=r=>({n:r[0],f:r[1],a:r[2],r:r[3],b:r[4],k:N(r[0])});
 function carrega(d){DB={p:d.p.map(it)};DB.ix=new Map();DB.p.forEach(x=>DB.ix.set(x.k,[...(DB.ix.get(x.k)||[]),x]));
  DB.ex=new Map(Object.entries(d.extra).flatMap(([t,l])=>l.map(n=>[N(n),{n,f:t}])));
- DB.es=d.estoque.map(n=>({n,k:N(n)})).concat([...DB.ex.values()].map(x=>({n:x.n,k:N(x.n)})))}
+ DB.drone=leT((d.drone||[]).join('\n'));DB.es=d.estoque.map(n=>({n,k:N(n)})).concat([...DB.ex.values()].map(x=>({n:x.n,k:N(x.n)})))}
 const porTipo=l=>[...new Map(l.filter(x=>x.f!='?').map(x=>[x.f,x])).values()];
 function acha(nome){
  const k=N(nome),L=LIB[k];if(!k)return{};if(L?.m)return{f:L.form,de:'você'};
@@ -408,14 +409,25 @@ const PE={
  trigo:{inse:['Pulgão: 17 e 28 L/ha foram parecidos com o costal. 9 L/ha foi pior.'],fung:['Doença de folha: 17 e 28 L/ha foram parecidos com o costal. 9 L/ha foi pior.']},
  cana:{geral:['Teste de regulagem do drone: o melhor conjunto foi 15 L/ha, 3 m de altura e 14 km/h.']},
  cafe:{fung:['Ferrugem: 10 L/ha foi o recomendado, a 2,5 m acima da copa. 5 L/ha controlou pior.'],geral:['Teste de regulagem no conilon: com 10 L/ha, voar a 3 m foi melhor do que a 2 ou 4 m.']}};
-function param(){
+function param(){testes();
  const p=S.par??={t:'herb',h:'sist',c:'soja'},op=(o,n,v)=>Object.entries(o).map(([k,t])=>`<label><input type="radio" name="${n}" id="${n}-${k}" value="${k}" ${v==k?'checked':''}>${t}</label>`).join('');
  $('pt').innerHTML=op(PT,'part',p.t);$('ph2').innerHTML=op(PH,'parh',p.h);$('ph2').hidden=p.t!='herb';$('pc').innerHTML=op(PC,'parc',p.c);
  const g=PG[p.t=='herb'?p.h:p.t],so=p.c=='soja',nt=[...g[3].filter(x=>so||!/passe de 10/.test(x)),...(so||p.h=='pre'&&p.t=='herb'?[]:['5 a 30 L/ha é a faixa usual de drone. O volume por tipo de produto que a Embrapa indica é para soja, então aqui vale mais o teste da cultura, logo abaixo.']),'A altura é contada a partir do topo da planta.'],q=(a,b,u)=>`<div><span>${a}</span><p style="font:700 24px/1.15 var(--t);margin-top:2px">${b}<small style="font-size:.6em;font-weight:500"> ${u}</small></p></div>`;
- $('pr').innerHTML=`<div class="res">${g[0]?q('Tamanho de gota',g[0],'µm'):q('Tamanho de gota','Veja a bula','')}${q('Cobertura',g[1],'gotas/cm²')}${q('Volume',so?g[2]:'5 a 30','L/ha')}${q('Altura do voo','3 a 6','m')}${q('Faixa','6 a 10','m')}${q('Velocidade','14 a 25','km/h')}</div>${nt.map(x=>`<p class="nota">${x}</p>`).join('')}<p class="nota"><b>A faixa muda de drone para drone.</b> 6 a 10 m é o mais usado no geral, e drone grande pode passar disso. Use a faixa do teste de deposição do seu modelo e confira com papel hidrossensível.</p><p class="nota">A bula manda. Se ela pedir outra gota ou volume, siga a bula.</p>`;
+ $('pr').innerHTML=`<div class="res">${g[0]?q('Tamanho de gota',g[0],'µm'):q('Tamanho de gota','Veja a bula','')}${q('Cobertura',g[1],'gotas/cm²')}${q('Volume',so?g[2]:'5 a 30','L/ha')}${q('Altura do voo','3 a 6','m')}${q('Faixa','6 a 10','m')}${q('Velocidade','14 a 25','km/h')}</div>${nt.map(x=>`<p class="nota">${x}</p>`).join('')}<p class="nota"><b>A faixa muda de drone para drone.</b> 6 a 10 m é o mais usado no geral, e drone grande pode passar disso. Use a faixa do teste do seu, logo abaixo, e confira com papel hidrossensível.</p><p class="nota">A bula manda. Se ela pedir outra gota ou volume, siga a bula.</p>`;
  const e=PE[p.c],l=[...(e[p.t]||[]),...(e.geral||[])];$('pet').textContent='O que os testes mostraram: '+PC[p.c].toLowerCase();
  $('pe').innerHTML=l.length?(e[p.t]?'':`<p>Não achei teste de ${PT[p.t].toLowerCase()} nessa cultura. O que existe é sobre a regulagem do drone:</p>`)+l.map(x=>`<p class="warn" style="margin-top:10px">${x}</p>`).join('')+'<p class="s" style="margin-top:12px">São resultados de pesquisa, cada um com um drone e uma condição. Servem de referência, não de receita.</p>':`<p>Não achei teste confiável de ${PT[p.t].toLowerCase()} com drone em ${PC[p.c].toLowerCase()}. Use o ponto de partida acima e a bula.</p>`;
 }
+
+/* Testes de faixa do drone: ficam só no aparelho */
+const TC=['n','a','v','l','g','f','c'];
+const leT=x=>x.split(/\n/).map(l=>l.split('|').map(y=>y.trim())).filter(l=>l.length>=7).map(l=>({n:l[0].slice(0,40),a:num(l[1]),v:num(l[2]),l:num(l[3]),g:l[4].slice(0,30),f:num(l[5]),c:num(l[6].replace(/[^\d,.]/g,''))})).filter(t=>t.f&&t.a);
+function testes(){
+ const m=(S.tst||[]).map((t,i)=>({...t,i})),b=(DB?.drone||[]).filter(t=>!m.some(x=>TC.every(k=>x[k]==t[k]))),l=[...m,...b].sort((x,y)=>(x.c>20||!x.c)-(y.c>20||!y.c)||y.f-x.f);
+ $('pd').innerHTML=l.length?l.map(t=>{const ok=t.c&&t.c<=20;return`<div class="${ok?'bem':'warn'}" style="display:flex;gap:12px;align-items:center"><span style="flex:1"><b style="font:600 20px/1.2 var(--t)">Faixa de ${f(t.f,1)} m</b><br>${[`${f(t.a,1)} m de altura`,t.v&&f(t.v,1)+' km/h',t.l&&f(t.l,1)+' L/ha',t.g&&'gota '+esc(t.g)].filter(Boolean).join(', ')}<br><span class="s">${t.c?`Variação de ${f(t.c,1)}%: ${ok?'dentro do limite de 20%':'acima do limite de 20%, distribui mal'}`:'Sem a variação (CV) do teste'}${t.n?'. '+esc(t.n):''}</span></span>${t.i!=null?`<button class="lk" data-td="${t.i}" style="color:var(--bad)" aria-label="Tirar teste de ${f(t.f,1)} metros">Tirar</button>`:''}</div>`}).join('')+'<p class="s" style="margin:12px 0 16px">Vale só para a altura, a velocidade, a gota e o volume daquele teste. Mudou um deles, a faixa muda.</p>':'<p style="margin-bottom:14px">Guarde aqui os resultados do teste de deposição (IFD) do seu drone. Eles ficam só neste aparelho.</p>';
+}
+function folhaT(cola){
+ $('fx').textContent='Cancelar';$('fr').style.visibility='hidden';modoF='tst';const c=(i,t,n)=>`<label class="f"><span class="lb" style="margin-top:12px">${t}</span><input id="dr-${i}" ${n?'data-num inputmode="decimal"':'maxlength="30"'} autocomplete="off"></label>`;
+ folha('Teste do drone',cola?'<label class="lb" for="dr-cola">Cole a lista de testes</label><textarea id="dr-cola" rows="9" style="width:100%;font:15px/1.4 Corpo,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:14px"></textarea><button class="go" id="dr-imp" style="width:100%;margin-top:14px">Guardar no aparelho</button>':`<button class="alt" id="dr-lista" style="width:100%">Colar uma lista pronta</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${c('f','Faixa (m)',1)}${c('a','Altura (m)',1)}${c('v','Velocidade (km/h)',1)}${c('l','Volume (L/ha)',1)}${c('g','Gota')}${c('c','Variação, CV (%)',1)}</div>${c('n','Nome do teste')}<button class="go" id="dr-ok" style="width:100%;margin-top:18px">Guardar</button>`,1);if(cola)$('dr-cola').focus()}
 
 /* PDF */
 const agora=t=>new Date(t||Date.now()).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
@@ -503,6 +515,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.ed)editar(S.prods.find(p=>p.id==d.ed));
  else if(I=='fx')fecha();
  else if(I=='fr'){const a=S.prods;S.prods=a.filter(p=>p.id!=E.id);fecha();prods();save();toast('Produto tirado.',()=>{S.prods=a;prods();save()})}
+ else if(I=='padd')folhaT();else if(I=='dr-lista')folhaT(1);
+ else if(I=='dr-imp'){const l=leT($('dr-cola').value).filter(t=>!(S.tst||[]).some(x=>TC.every(k=>x[k]==t[k])));if(!l.length)return toast('Não achei teste novo nesse texto. Copie a lista inteira e cole de novo.');S.tst=[...(S.tst||[]),...l];fecha();testes();save();toast(l.length+(l.length>1?' testes guardados':' teste guardado')+' neste aparelho.')}
+ else if(I=='dr-ok'){const t={};TC.forEach(k=>t[k]=k=='g'||k=='n'?$('dr-'+k).value.trim():num($('dr-'+k).value));if(!t.f||!t.a){$(t.f?'dr-a':'dr-f').focus();return toast('Preencha pelo menos a faixa e a altura.')}S.tst=[...(S.tst||[]),t];fecha();testes();save()}
+ else if(d.td){const a=S.tst;S.tst=a.filter((_,i)=>i!=d.td);testes();save();toast('Teste tirado.',()=>{S.tst=a;testes();save()})}
  else if('pk'in d){E.nome=d.pk;E.man=0;aplica(E);$('busca').value=d.pk;det();$('dose')?.focus()}
  else if(d.us){const k=N(E.nome),op=acha(E.nome).op;if(d.n){E.nome=d.n;E.man=0;$('busca').value=d.n;aplica(E);if(E.form!=d.us){E.form=d.us;E.man=1}}else{E.form=d.us;E.man=1;if(k&&!op)LIB[k]={n:E.nome.trim(),form:d.us,m:1}}if(!uns(E).includes(E.un))E.un=uns(E)[0];det();$('dose')?.focus()}
  else if(I=='troca')det(1);
@@ -522,7 +538,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 $('tools').innerHTML=TOOLS.map(t=>`<a href="#${t.id}"><span><b>${t.t}</b>${t.d}</span>${ic('seta')}</a>`).join('');
 addEventListener('hashchange',tela);setInterval(()=>{if(!$('pos').hidden)relogio()},2e4);
 /* App instalado: funciona sem internet (fora do Claude) */
-const NOVIDADES=[{v:1,itens:['Primeira versão para instalar no celular e usar sem internet.']},{v:2,itens:['Nova opção: Parâmetros de drone, com tamanho de gota, volume, altura e faixa por tipo de aplicação e cultura.']}]; // a cada atualização, acrescente {v:N,itens:[...]} no fim
+const NOVIDADES=[{v:1,itens:['Primeira versão para instalar no celular e usar sem internet.']},{v:2,itens:['Nova opção: Parâmetros de drone, com tamanho de gota, volume, altura e faixa por tipo de aplicação e cultura.']},{v:3,itens:['Em Parâmetros de drone, agora dá para guardar os testes de faixa do seu drone. Eles ficam só no seu celular.']}]; // a cada atualização, acrescente {v:N,itens:[...]} no fim
 if(!window.claude&&'serviceWorker'in navigator&&document.querySelector('link[rel=manifest]')){
  let ped=null,pronto=false;const dentro=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,cel=ios||/Android/.test(navigator.userAgent);
  const cartao=()=>{const e=$('inst');e.hidden=dentro()&&pronto;e.innerHTML=dentro()?'<p>Guardando o app para usar sem internet. Não feche ainda.</p>':`<h2 style="margin:0 0 6px">Instale no celular</h2><p class="s">${pronto?'Já está guardado neste aparelho e abre sem internet.':'Guardando o app para usar sem internet…'}</p>${ped?'<button class="go" id="binst" style="margin-top:12px">Instalar</button>':`<p style="margin-top:10px">${ios?'No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.':cel?'No Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.':'Abra este endereço no celular para instalar.'}</p>`}`;
@@ -534,7 +550,7 @@ if(!window.claude&&'serviceWorker'in navigator&&document.querySelector('link[rel
  const ult=NOVIDADES.at(-1).v;let vi=0;try{vi=+localStorage.getItem('caldaCampo.versao')||0;localStorage.setItem('caldaCampo.versao',ult)}catch(e){}
  if(vi&&vi<ult)setTimeout(()=>{$('fr').style.visibility='hidden';folha('O que mudou',`<ul style="padding-left:20px">${NOVIDADES.filter(n=>n.v>vi).flatMap(n=>n.itens).map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('')}</ul>`);$('fx').textContent='Fechar'},600)}
 const start=d=>{if(d?.S)S={...S,...d.S};tela();
- fetch('produtos.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{carrega(j);S.prods.forEach(p=>{if(p.nome)aplica(p)})}).catch(()=>{erro=true}).finally(()=>{if(modoF=='prod'&&!$('dose'))achados();else if(!$('calc').hidden&&!E)prods()})};
+ fetch('produtos.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{carrega(j);S.prods.forEach(p=>{if(p.nome)aplica(p)})}).catch(()=>{erro=true}).finally(()=>{if(view=='parametros')testes();if(modoF=='prod'&&!$('dose'))achados();else if(!$('calc').hidden&&!E)prods()})};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
